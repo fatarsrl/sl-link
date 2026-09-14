@@ -30,11 +30,13 @@ const String LINK_PORT_OUT = "MIDIOUT3 (SL)";
 //------------------------------------------
 typedef enum
 {
-    TIMER_IDENTITY = 0x00,
-    
-    TIMER_MIDI_PORT,
-    TIMER_MIDI_IN,
-    TIMER_MIDI_OUT,
+	TIMER_IDENTITY = 0x00,
+
+	TIMER_MIDI_PORT,
+	TIMER_MIDI_IN,
+	TIMER_MIDI_OUT,
+
+	TIMER_MASTER_VOLUME,
     
 } TimerId;
 
@@ -89,8 +91,8 @@ typedef enum
     MODE_BUTTON,
     GLOBAL_BUTTON,
     DAW_BUTTON,
-    NOT_USED_BUTTON_1,
-    NOT_USED_BUTTON_2,
+	A_BUTTON,
+	B_BUTTON,
     NOT_USED_BUTTON_3,
     APPLY_BUTTON,
     CANCEL_BUTTON,
@@ -111,6 +113,8 @@ typedef enum
     ENCODER_3,
     ENCODER_4,
     JOYSTICK_ENCODER,
+	ENCODER_A,
+	ENCODER_B,
     ENCODER_NUM
 } list_encoder;
 
@@ -221,13 +225,19 @@ public:
     void paint(Graphics&) override;
     void resized() override;
     
+	void takeControl();
     void drawScreen();
+    void updateScreen();
+    void drawVolume();
+    void updateVolume();
     
     // Send MIDI Message
     void sendMidiMessage(const MidiMessage& sysMsg);
     void sendIdentificationRequest(unsigned short deviceNum);
     void sendIdentity(unsigned short deviceNum);
 	void sendIcon(uint8_t packet_size);
+	void sendVolumeRequest();
+	void sendVolume(uint8_t, uint8_t);
     void logoutRequest();
     
     // Send Sysex to SL
@@ -276,10 +286,16 @@ private:
 	std::array<uint8_t, 3> firmwareVersion;
 	uint8_t SL_model;
 
+	struct {
+		uint8_t volume;
+		uint8_t mute;
+	} masterVolume;
+
 	uint8_t connectedDeviceID[2];
 	uint8_t connectedDeviceIDX;
 
     int myEncoderValue = 0;
+	bool displayVolume = false;
     
     // Callbacks
     //------------------------------------------
@@ -290,7 +306,7 @@ private:
 
 	uint8_t getIndexByID(uint8_t deviceID1, uint8_t deviceID2);
     void parseMidiInput(const MidiMessage& message);
-	void handleIdentificationMessage(uint8_t item_num, uint8_t item_val, uint8_t deviceID1, uint8_t deviceID2);
+	void handleIdentificationMessage(uint8_t item_num, uint8_t item_val, const MidiMessage& message);// uint8_t deviceID1, uint8_t deviceID2);
     void handleSystemMessage(uint8_t item_num, uint8_t item_val, MidiMessage msg);
     void handleButtonMessage(uint8_t item_num, uint8_t item_val);
     void handleEncoderMessage(uint8_t item_num, uint8_t item_val);

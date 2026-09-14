@@ -189,6 +189,45 @@ void SysexComponent::sendIdentity(unsigned short deviceNum)
     sendMidiMessage(sysMsg);
 }
 
+void SysexComponent::sendVolumeRequest()
+{
+    std::vector<uint8_t> sysexMessage = BASE_MESSAGE;//{ FATAR_SYSEX_ID[0], FATAR_SYSEX_ID[1], FATAR_SYSEX_ID[2], PRODUCT_ID };
+
+    // Append the connected DeviceID
+    sysexMessage.push_back(connectedDeviceID[0]);
+    sysexMessage.push_back(connectedDeviceID[1]);
+
+    sysexMessage.push_back(ITEM_VOLUME);
+    sysexMessage.push_back(0);
+
+    MidiMessage sysMsg = MidiMessage::createSysExMessage(sysexMessage.data(), int(sysexMessage.size()));
+
+    // Send the message to the MIDI output
+    sendMidiMessage(sysMsg);
+    DBG("VOLUME REQUEST SENT");
+}
+
+void SysexComponent::sendVolume(uint8_t volume, uint8_t mute)
+{
+    std::vector<uint8_t> sysexMessage = BASE_MESSAGE;//{ FATAR_SYSEX_ID[0], FATAR_SYSEX_ID[1], FATAR_SYSEX_ID[2], PRODUCT_ID };
+
+    // Append the connected DeviceID
+    sysexMessage.push_back(connectedDeviceID[0]);
+    sysexMessage.push_back(connectedDeviceID[1]);
+
+    sysexMessage.push_back(ITEM_VOLUME);
+    sysexMessage.push_back(1);
+
+    sysexMessage.push_back(volume);
+    sysexMessage.push_back(mute);
+
+    MidiMessage sysMsg = MidiMessage::createSysExMessage(sysexMessage.data(), int(sysexMessage.size()));
+
+    // Send the message to the MIDI output
+    sendMidiMessage(sysMsg);
+    DBG("VOLUME REQUEST SENT");
+}
+
 void SysexComponent::sendIcon(uint8_t packet_num)
 {
 	// Start with the header with  fixed HostID
@@ -353,6 +392,18 @@ void SysexComponent::timerCallback(int timerID)
             }
         }
             break;
+
+        case TIMER_MASTER_VOLUME:
+        {
+            if (displayVolume)
+            {
+                displayVolume = false;
+                drawScreen();
+                updateScreen();
+            }
+            stopTimer(TIMER_MASTER_VOLUME);
+        }
+        break;
     }
 }
 
@@ -398,7 +449,8 @@ void SysexComponent::parseMidiInput(const MidiMessage& message)
     switch (item_type)
     {
         case ITEM_IDENTIFICATION:
-            handleIdentificationMessage(item_function, data, deviceID1, deviceID2);
+            handleIdentificationMessage(item_function, data, message);
+
             break;
         case ITEM_SYSTEM_SYSTEM:
             // Handle system messages
@@ -414,15 +466,31 @@ void SysexComponent::parseMidiInput(const MidiMessage& message)
             // Handle encoder messages
             handleEncoderMessage(item_function, data);
             break;
+
+        case ITEM_VOLUME:
+			if (item_function) return;                              // SLMK2 does not send volume change notifications, only a request response
+            masterVolume.volume = message.getSysExData()[8];
+            masterVolume.mute = message.getSysExData()[9];
+            DBG("volume received: " + String(masterVolume.volume) + ", mute: " + (masterVolume.mute ? "true" : "false")); // + masterVolume.volume, "mute: " + masterVolume.mute ? "true" : "false"
+            break;
     }
 }
+
+void SysexComponent::takeControl()
+{ 
+    displayVolume = false;
+    drawScreen();
+    updateScreen();
+	sendVolumeRequest();
+}
+
 void SysexComponent::drawScreen()
 {
 	CLEAR_LCD();
 
 	PLOT_RECT(0, 0, LCD_WIDTH, 100,
 		155, 127, 64);
-	PLOT_TEXT("Hello device " + String(connectedDeviceIDX) + ", turn encoder 1", 10, 40, 300, TEXT_ALIGN_CENTER, TEXT_SIZE_MIDDLE,
+	PLOT_TEXT("Hello device " + String(connectedDeviceIDX) + ", turn encoder 1 or A", 10, 40, 300, TEXT_ALIGN_CENTER, TEXT_SIZE_MIDDLE,
 		0, 0, 0,
 		155, 127, 64);
 
@@ -434,12 +502,65 @@ void SysexComponent::drawScreen()
         0, 0, 0,
         155, 127, 64);
 
-    PLOT_BITMAP(277, 197, 0x7F, 0, 0, 0, 0, 0, 0, 0);
+    PLOT_BITMAP(277, 178, 0x7F, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void SysexComponent::handleIdentificationMessage(uint8_t item_num, uint8_t item_val, uint8_t deviceID1, uint8_t deviceID2)
+void SysexComponent::updateScreen()
 {
-    std::array<uint8_t, 2> device{ deviceID1, deviceID2 };
+    PLOT_TEXT(String(myEncoderValue), 140, 120, 40, TEXT_ALIGN_CENTER, TEXT_SIZE_BIG,
+        0, 0, 0,
+        11, 111, 111);
+
+    // Maps from [-6, 6] to [0, 12] (i.e. Knob's IIDX)
+    int imageIndex = (myEncoderValue + 6);
+
+    PLOT_BITMAP((LCD_WIDTH / 2) - 30,
+        150,//LCD_HEIGHT-60,
+        IMG_KNOB_CENTERED,
+        imageIndex,
+        255, 0, 0,
+        0, 0, 0);
+}
+
+void SysexComponent::drawVolume()
+{
+    PLOT_RECT(15, 15, LCD_WIDTH - 30, LCD_HEIGHT - 30,
+        0, 0, 0);
+
+    PLOT_RECT(15, 15, LCD_WIDTH - 30, 1,
+        127, 127, 127);
+    PLOT_RECT(15, LCD_HEIGHT - 30, LCD_WIDTH - 30, 1,
+        0, 0, 0);
+    PLOT_RECT(15, 15, 1, LCD_HEIGHT - 30,
+        0, 0, 0);
+    PLOT_RECT(LCD_WIDTH - 30, 15, 1, LCD_HEIGHT - 30,
+        0, 0, 0);
+
+    PLOT_TEXT("MASTER VOLUME", 16, 20, LCD_WIDTH - 32, TEXT_ALIGN_CENTER, TEXT_SIZE_MIDDLE,
+        255, 255, 255,
+        0, 0, 0);
+}
+
+void SysexComponent::updateVolume()
+{
+    int imageIndex = (masterVolume.volume * 12) / 100;
+    
+    Colour masterColor = masterVolume.mute ? Colour(180,180,180) : Colour(255, 255, 255);
+    PLOT_TEXT(String(masterVolume.volume), 16, 40, LCD_WIDTH - 32, TEXT_ALIGN_CENTER, TEXT_SIZE_MIDDLE,
+        masterColor.getRed(), masterColor.getGreen(), masterColor.getBlue(),
+        0, 0, 0);
+
+    PLOT_BITMAP((LCD_WIDTH / 2) - 30,
+        150,//LCD_HEIGHT-60,
+        IMG_KNOB_NORMAL,
+        imageIndex,
+        masterColor.getRed(), masterColor.getGreen(), masterColor.getBlue(),
+        0, 0, 0);
+}
+
+void SysexComponent::handleIdentificationMessage(uint8_t item_num, uint8_t item_val, const MidiMessage& message)//   uint8_t deviceID1, uint8_t deviceID2)
+{
+    std::array<uint8_t, 2> device{ message.getSysExData()[4], message.getSysExData()[5] };
     auto it = std::find(deviceID.begin(), deviceID.end(), device);
 
     if (it == deviceID.end()) return;
@@ -451,7 +572,14 @@ void SysexComponent::handleIdentificationMessage(uint8_t item_num, uint8_t item_
     case IDENTIFICATION_APPROVED:
         deviceStatus[idx] = DEVICE_IDENTIFIED;
         DBG("DEVICE IDX=" + String(idx) + " APPROVED");
+
+        firmwareVersion[0] = message.getSysExData()[8];
+        firmwareVersion[1] = message.getSysExData()[9];
+        firmwareVersion[2] = message.getSysExData()[10];
+        SL_model = message.getSysExData()[11];
+
         break;
+
     case IDENTIFICATION_REJECTED:
         if (deviceStatus[idx] != DEVICE_IDENTIFIED)
         {
@@ -462,7 +590,7 @@ void SysexComponent::handleIdentificationMessage(uint8_t item_num, uint8_t item_
             deviceStatus[DEVICE_NUMBER - 1] = DEVICE_REJECTED;
         }
 
-        DBG("DEVICE IDX=" + String(idx) + " REJECTED. REASON=" + String(item_val) + "(ID#1=" + String(deviceID1) + ", ID#2=" + String(deviceID2) + ")");
+        DBG("DEVICE IDX=" + String(idx) + " REJECTED. REASON=" + String(item_val) + "(ID#1=" + String(device[0]) + ", ID#2=" + String(device[1]) + ")");
 
         break;
     }
@@ -478,20 +606,16 @@ void SysexComponent::handleSystemMessage(uint8_t item_num, uint8_t item_val, Mid
             
 		case SYSTEM_RESTART:
 			DBG("restart notification");
-			drawScreen();
+			takeControl();
 			break;
 
 		case SYSTEM_LOGIN_RECALL:
 			DBG("login recall");
-			drawScreen();
+            takeControl();
 			break;
 
         case SYSTEM_LOGIN_CONFIRMATION:
             DBG("login confirmation");
-            firmwareVersion[0] = msg.getSysExData()[8];
-            firmwareVersion[1] = msg.getSysExData()[9];
-            firmwareVersion[2] = msg.getSysExData()[10];
-            SL_model = msg.getSysExData()[11];
 			sendIcon(0);
             // update LCD
             
@@ -516,7 +640,7 @@ void SysexComponent::handleSystemMessage(uint8_t item_num, uint8_t item_val, Mid
 			if (item_val < 15)
 				sendIcon(item_val + 1);
 			else
-				drawScreen();
+                takeControl();
 			break;
 
 		case SYSTEM_ICON_NACK:
@@ -587,36 +711,68 @@ void SysexComponent::handleButtonMessage(uint8_t item_num, uint8_t item_val)
                 DBG("SELECT_ZOOM_BUTTON_2 LONG PUSH");
             }
             break;
+        case A_BUTTON:
+            if (!displayVolume)
+            {
+                drawVolume();
+                displayVolume = true;
+            }
+			masterVolume.mute = !masterVolume.mute;
+            sendVolume(masterVolume.volume, masterVolume.mute);
+            updateVolume();
+            if (isTimerRunning(TIMER_MASTER_VOLUME)) stopTimer(TIMER_MASTER_VOLUME);
+            startTimer(TIMER_MASTER_VOLUME, 2000);
+            break;
     }
 }
 
 void SysexComponent::handleEncoderMessage(uint8_t item_num, uint8_t item_val)
 {
 	DBG("Encoder message received");
-    if (item_num == ENCODER_1)
+    switch (item_num)
     {
-        int relativeTick = item_val - 64;
-        myEncoderValue += relativeTick;
-        myEncoderValue = std::clamp(myEncoderValue, -6, 6);
-        DBG(myEncoderValue);
-        
-        PLOT_TEXT(String(myEncoderValue), 140, 120, 40, TEXT_ALIGN_CENTER, TEXT_SIZE_BIG,
-                  0, 0, 0,
-                  11, 111, 111);
+    case ENCODER_1:
+        {
+            if (displayVolume)
+            {
+                drawScreen();
+                displayVolume = false;
+            }
+            int relativeTick = item_val - 64;
+            myEncoderValue += relativeTick;
+            myEncoderValue = std::clamp(myEncoderValue, -6, 6);
+            DBG(myEncoderValue);
 
-        // Maps from [-6, 6] to [0, 12] (i.e. Knob's IIDX)
-        int imageIndex = (myEncoderValue + 6);
+            PLOT_TEXT(String(myEncoderValue), 140, 120, 40, TEXT_ALIGN_CENTER, TEXT_SIZE_BIG,
+                0, 0, 0,
+                11, 111, 111);
 
-        PLOT_BITMAP((LCD_WIDTH / 2) - 30,
-                    LCD_HEIGHT-60,
-                    IMG_KNOB_CENTERED,
-                    imageIndex,
-                    255, 0, 0,
-                    0, 0, 0);
-    }
-    else if (item_num == JOYSTICK_ENCODER)
-    {
+            // Maps from [-6, 6] to [0, 12] (i.e. Knob's IIDX)
+            int imageIndex = (myEncoderValue + 6);
+
+            PLOT_BITMAP((LCD_WIDTH / 2) - 30,
+                150,//LCD_HEIGHT-60,
+                IMG_KNOB_CENTERED,
+                imageIndex,
+                255, 0, 0,
+                0, 0, 0);
+        }
+        break;
+    case ENCODER_A:
+        if (!displayVolume)
+        {
+            drawVolume();
+            displayVolume = true;
+        }
+		masterVolume.volume = std::clamp(masterVolume.volume + item_val - 64, 0, 100);
+		sendVolume(masterVolume.volume, masterVolume.mute);
+        updateVolume();
+        if (isTimerRunning(TIMER_MASTER_VOLUME)) stopTimer(TIMER_MASTER_VOLUME);
+        startTimer(TIMER_MASTER_VOLUME, 2000);
+        break;
+    case JOYSTICK_ENCODER:
         DBG("JOYSTICK_ENCODER");
+        break;
     }
 }
 

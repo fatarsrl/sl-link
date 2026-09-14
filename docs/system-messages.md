@@ -26,9 +26,9 @@ The System Messages , along with their corresponding Function byte, are as follo
 
 ## Login and logout dynamics
 
-System Messages establishes the acknowledge, login and logout policy between the SLMK2 and the remote device.  
+System Messages establishes the notification, login and logout policy between the SLMK2 and the remote device.  
 
-After the DeviceID is approved by the SLMK2, the Device is visible in the list of available apps, and is responsible of sending, at a rate of less than one every 5 seconds, a ***System Device Notification*** message.  
+After the DeviceID is approved by the SLMK2, the Device is visible in the list of available apps, and is responsible of sending, at a rate of less than one every 10 seconds, a ***System Device Notification*** message.  
 When the user selects the Device from the list, one of two messages between  *Login Confirmation* or *Login Recall* is sent from the SLMK2 to the Device (Function `0x01` or `0x06`).  
 The former becomes now available to receive and reply to the other types of messages.  
 The difference between the two login response messages will be explained later.
@@ -46,8 +46,8 @@ In this case will be the Device to send a *System Logout Request Message* and th
 
 With this message the remote device notify its presence in order to mantain its position in the available app list on the SLMK2.
 
-**Note**: This message needs to be sent continuously, with a rate of less than one every 5 seconds (e.g. every 3 or 4 seconds) also after a ***System Login Confirmation*** or a ***System Login Recall*** message is received.  
-If the message is no longer received by SLMK2, after 5 seconds the APP is removed from the list or logged out.
+**Note**: This message needs to be sent continuously, with a rate of less than one every 10 seconds (e.g. every 3 or 4 seconds) also after a ***System Login Confirmation*** or a ***System Login Recall*** message is received.  
+If the message is no longer received by SLMK2, after 10 seconds the APP is removed from the list or logged out.
 
 ### System Login Confirmation
 

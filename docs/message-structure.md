@@ -93,7 +93,7 @@ The three resulting types of messages that will be discussed separately.
 Two-way acknowledged messages used to notify the SL-mk2 of a newly present device.
 
 2. **System Messages ( ItemType = `0x00` )**  
-Messages that handle connection state: acknowledge, login, logout, standby, restart, and device icon management.
+Messages that handle connection state: notification, login, logout, standby, restart, and device icon management.
 
 3. **Display Messages ( ItemType = `0x04` )**  
 One-way messages from the device to the SL-mk2 for writing to the LCD using text, rectangles, predefined bitmaps, and the device icon.

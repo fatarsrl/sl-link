@@ -831,8 +831,8 @@
 <p>Identification messages represent the first interaction between the Device and the SLMK2.<br />
 The Device is responsible for the first communication with the keyboard, and must do this via a <strong><em>Identification Request</em></strong>.  </p>
 <p>After receiving an <strong><em>Identification Approved</em></strong> message from the SLMK2 the Device is listed in the available apps menu (reached by pressing the APP button on the Keyboard).  </p>
-<p>From this moment on the Device must send a <strong><em>System Device Notification</em></strong> message continuously at a rate of less than one every 5 seconds (e.g. one every 3/4 seconds).<br />
-If the SLMK2 does not receive this message for more than 5 seconds the Device will not be listed in the App Menu anymore.<br />
+<p>From this moment on the Device must send a <strong><em>System Device Notification</em></strong> message continuously at a rate of less than one every 10 seconds (e.g. one every 3/4 seconds).<br />
+If the SLMK2 does not receive this message for more than 10 seconds the Device will not be listed in the App Menu anymore.<br />
 In this case, in order to be listed again among the available apps, the Device must send a new <strong><em>Identification Request</em></strong> message.</p>
 <h4 id="about-device-id">About Device ID</h4>
 <p>One important dynamic of Identification Messages is the one regarding the DeviceID.  </p>
@@ -949,7 +949,7 @@ As we will see later, the SLMK2 fonts only contain ASCII characters from <code>0
 </tbody>
 </table>
 
-<p>Upon receiving this value, the Device should proceed to send the <strong><em>System Device Acknowledge</em></strong> message at a rate of less than one every 5 seconds.</p>
+<p>Upon receiving this value, the Device should proceed to send the <strong><em>System Device Notification</em></strong> message at a rate of less than one every 10 seconds.</p>
 <h3 id="identification-rejected-message">Identification Rejected Message</h3>
 <p>If no more Apps can be listed in the appropriate menu, or the given DeviceID is already present in the App menu, the following message is sent by the SLMK2:</p>
 <table>

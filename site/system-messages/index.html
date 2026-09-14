@@ -1045,8 +1045,8 @@ The System Messages , along with their corresponding Function byte, are as follo
 </tbody>
 </table>
 <h2 id="login-and-logout-dynamics">Login and logout dynamics</h2>
-<p>System Messages establishes the acknowledge, login and logout policy between the SLMK2 and the remote device.  </p>
-<p>After the DeviceID is approved by the SLMK2, the Device is visible in the list of available apps, and is responsible of sending, at a rate of less than one every 5 seconds, a <strong><em>System Device Notification</em></strong> message.<br />
+<p>System Messages establishes the notification, login and logout policy between the SLMK2 and the remote device.  </p>
+<p>After the DeviceID is approved by the SLMK2, the Device is visible in the list of available apps, and is responsible of sending, at a rate of less than one every 10 seconds, a <strong><em>System Device Notification</em></strong> message.<br />
 When the user selects the Device from the list, one of two messages between  <em>Login Confirmation</em> or <em>Login Recall</em> is sent from the SLMK2 to the Device (Function <code>0x01</code> or <code>0x06</code>).<br />
 The former becomes now available to receive and reply to the other types of messages.<br />
 The difference between the two login response messages will be explained later.</p>
@@ -1074,8 +1074,8 @@ In this case will be the Device to send a <em>System Logout Request Message</em>
 </tbody>
 </table>
 <p>With this message the remote device notify its presence in order to mantain its position in the available app list on the SLMK2.</p>
-<p><strong>Note</strong>: This message needs to be sent continuously, with a rate of less than one every 5 seconds (e.g. every 3 or 4 seconds) also after a <strong><em>System Login Confirmation</em></strong> or a <strong><em>System Login Recall</em></strong> message is received.<br />
-If the message is no longer received by SLMK2, after 5 seconds the APP is removed from the list or logged out.</p>
+<p><strong>Note</strong>: This message needs to be sent continuously, with a rate of less than one every 10 seconds (e.g. every 3 or 4 seconds) also after a <strong><em>System Login Confirmation</em></strong> or a <strong><em>System Login Recall</em></strong> message is received.<br />
+If the message is no longer received by SLMK2, after 10 seconds the APP is removed from the list or logged out.</p>
 <h3 id="system-login-confirmation">System Login Confirmation</h3>
 <p>The following is one of the two responses to the <em>System Login Message</em>:</p>
 <table>

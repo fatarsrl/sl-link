@@ -93,7 +93,7 @@ void SysexComponent::sendIdentificationRequest(unsigned short deviceNum)
         deviceID.push_back(DID);
     }
 
-    if (deviceNum == DEVICE_NUMBER - 1) deviceNum = 0;
+    //if (deviceNum == DEVICE_NUMBER - 1) deviceNum = 0;
 
     // Every time send a different DeviceID
     sysexMessage.push_back(deviceID[deviceNum][0]);
@@ -307,7 +307,7 @@ void SysexComponent::manageLogin()
     {
     case DEVICE_UNIDENTIFIED:
         sendIdentificationRequest(deviceNum);
-        DBG("IDENTIFICATION REQUEST, DEVICE " + String(deviceNum) + ", ID#1=" + String(deviceID[deviceNum][0]) + "ID#2=" + String(deviceID[deviceNum][1]));
+        DBG("IDENTIFICATION REQUEST, DEVICE " + String(deviceNum) + ", ID#1=" + String(deviceID[deviceNum][0]) + " ID#2=" + String(deviceID[deviceNum][1]));
         break;
     case DEVICE_IDENTIFIED:
         sendIdentity(deviceNum);
@@ -336,6 +336,12 @@ void SysexComponent::timerCallback(int timerID)
             
         case TIMER_MIDI_PORT:
         {
+            if(midiInputConnected && midiOutputConnected) {
+                stopTimer(TIMER_MIDI_PORT);
+                startTimer(TIMER_IDENTITY, 200);
+                return;
+			}
+
             /* Select SL default MIDI port */
             //  MIDI INPUT
             Array<MidiDeviceInfo> itemsIn = MidiInput::getAvailableDevices();
@@ -347,6 +353,7 @@ void SysexComponent::timerCallback(int timerID)
                     {
                         DBG("Connect MIDI Input: " << LINK_PORT_IN);
                         audioDeviceManager.setMidiInputDeviceEnabled(item.identifier, true);
+						midiInputConnected = true;
                     }
                 }
             }
@@ -361,11 +368,11 @@ void SysexComponent::timerCallback(int timerID)
                     {
                         DBG("Connect MIDI Output: " << LINK_PORT_OUT);
                         audioDeviceManager.setDefaultMidiOutputDevice(item.identifier);
-
-                        startTimer(TIMER_IDENTITY, 200);
+                        midiOutputConnected = true;
                     }
                 }
             }
+
         }
             break;
             
@@ -585,10 +592,10 @@ void SysexComponent::handleIdentificationMessage(uint8_t item_num, uint8_t item_
         {
             deviceStatus[idx] = DEVICE_REJECTED;
         }
-        else if(idx == 0)
+        /*else if(idx == 0)
         {
             deviceStatus[DEVICE_NUMBER - 1] = DEVICE_REJECTED;
-        }
+        }*/
 
         DBG("DEVICE IDX=" + String(idx) + " REJECTED. REASON=" + String(item_val) + "(ID#1=" + String(device[0]) + ", ID#2=" + String(device[1]) + ")");
 

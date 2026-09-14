@@ -296,6 +296,8 @@ private:
 
     int myEncoderValue = 0;
 	bool displayVolume = false;
+	bool midiInputConnected = false;
+	bool midiOutputConnected = false;
     
     // Callbacks
     //------------------------------------------

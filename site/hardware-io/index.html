@@ -1150,7 +1150,7 @@ The RGB LED is selected via <strong>LID</strong> byte ( ranging from 0 to 3 ), t
 <li><strong>BR</strong>: The brightness of the whole RGB LED</li>
 </ul>
 <h2 id="encoder-message">Encoder Message</h2>
-<p>There are a total of 7 encoders on the SLMK2. The Host Device can receive messages from all of them, except from the encoder labeled A on the SL, which controls the overall volume of the USB audio.</p>
+<p>There are a total of 7 encoders on the SLMK2. The Host Device can receive messages from all of them.</p>
 <p>The Encoder Messages flow only from the SLMK2 to the Host Device, and must be handled by the recipient.<br />
 It has the <strong>ItemType</strong> bit set to <code>0x03</code>, the encoders are indexed by the <strong>EID</strong> byte, and the encoder rotation is stored in the <strong>TK</strong> byte:</p>
 <table>
@@ -1223,7 +1223,7 @@ When turned clockwise, they send "positive ticks"; conversely, when turned count
 <h2 id="button-message">Button Message</h2>
 <p>Like the Encoder Messages, Button Messages can flow only from the SLMK2 to the Host Device.</p>
 <p>There are a total of 21 buttons, including one push-buttons integrated in each encoder (7 in total), plus four directions of the Joystick Encoder.</p>
-<p>The APP button is reserved in order to allow the user to go back to the Control Mode of the SLMK2, and the A Encoder Button is reserved for the USB audio mute/unmute function, leaving the Host Device with the chance to control a total of 19 buttons.</p>
+<p>The APP button is reserved in order to allow the user to go back to the Control Mode of the SLMK2, leaving the Host Device with the chance to control a total of 20 buttons.</p>
 <p>The Button Message has the <strong>ItemType</strong> bit set to <code>0x01</code>, the buttons are indexed by the <strong>BID</strong> byte, and the encoder rotation is stored in the <strong>EVT</strong> byte.</p>
 <p>The Buttons can handle two types of events, called SHORT_PRESSION (<strong>EVT</strong> \= <code>0x01</code>), and LONG_PRESSION (<strong>EVT</strong> \= <code>0x02</code>).<br />
 If one Button is pressed for more than one second, a LONG_PRESSION event is sent, while if the pression lasts for less than a second it will send a SHORT_PRESSION event on its release.The Button Message is structured as follows:</p>

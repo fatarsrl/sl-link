@@ -111,7 +111,7 @@ where:
 
 ## Encoder Message
 
-There are a total of 7 encoders on the SLMK2. The Host Device can receive messages from all of them, except from the encoder labeled A on the SL, which controls the overall volume of the USB audio.
+There are a total of 7 encoders on the SLMK2. The Host Device can receive messages from all of them.
 
 The Encoder Messages flow only from the SLMK2 to the Host Device, and must be handled by the recipient.  
 It has the **ItemType** bit set to `0x03`, the encoders are indexed by the **EID** byte, and the encoder rotation is stored in the **TK** byte:
@@ -148,7 +148,7 @@ Like the Encoder Messages, Button Messages can flow only from the SLMK2 to the H
 
 There are a total of 21 buttons, including one push-buttons integrated in each encoder (7 in total), plus four directions of the Joystick Encoder.
 
-The APP button is reserved in order to allow the user to go back to the Control Mode of the SLMK2, and the A Encoder Button is reserved for the USB audio mute/unmute function, leaving the Host Device with the chance to control a total of 19 buttons.
+The APP button is reserved in order to allow the user to go back to the Control Mode of the SLMK2, leaving the Host Device with the chance to control a total of 20 buttons.
 
 The Button Message has the **ItemType** bit set to `0x01`, the buttons are indexed by the **BID** byte, and the encoder rotation is stored in the **EVT** byte.
 

@@ -2,7 +2,7 @@
 
 The **SL Link - Extended Controller API** documents the protocol used to manage connection, communication, and display interaction between the [SL MK2](https://www.studiologic-music.com/products/slmk2/) and a remote device.
 
-Communication is based on MIDI System Exclusive (SysEx) messages, providing a standards-based transport for proprietary SL Link functionality. On macOS, the SLMK2 sends and receives SL Link messages through the port named `SL LINK`. On Windows, the corresponding ports are `MIDIN3` and `MIDIOUT3`.
+Communication is based on MIDI System Exclusive (SysEx) messages, providing a standards-based transport for proprietary SL Link functionality. On macOS or Linux, the SLMK2 sends and receives SL Link messages through the port named `SL LINK`. On Windows, the corresponding ports are `MIDIN3` and `MIDIOUT3`.
 
 ## Overview
 
@@ -37,7 +37,7 @@ A good reading order is:
 
 - This documentation focuses on SL Link protocol behavior and message definitions.
 - MIDI transport uses SysEx messages throughout the protocol.
-- Port naming differs between macOS and Windows, so software should account for platform-specific MIDI device names.
+- Port naming differs between macOS/Linux and Windows, so software should account for platform-specific MIDI device names.
 
 ## Additional Resources
 This reference section includes essential links for getting started and diving deeper into Studiologic products, JUCE framework, and MIDI technology.

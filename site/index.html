@@ -768,7 +768,7 @@
 
 <h1 id="sl-link-extended-controller-api"><strong>SL Link - Extended Controller API</strong></h1>
 <p>The <strong>SL Link - Extended Controller API</strong> documents the protocol used to manage connection, communication, and display interaction between the <a href="https://www.studiologic-music.com/products/slmk2/">SL MK2</a> and a remote device.</p>
-<p>Communication is based on MIDI System Exclusive (SysEx) messages, providing a standards-based transport for proprietary SL Link functionality. On macOS, the SLMK2 sends and receives SL Link messages through the port named <code>SL LINK</code>. On Windows, the corresponding ports are <code>MIDIN3</code> and <code>MIDIOUT3</code>.</p>
+<p>Communication is based on MIDI System Exclusive (SysEx) messages, providing a standards-based transport for proprietary SL Link functionality. On macOS or Linux, the SLMK2 sends and receives SL Link messages through the port named <code>SL LINK</code>. On Windows, the corresponding ports are <code>MIDIN3</code> and <code>MIDIOUT3</code>.</p>
 <h2 id="overview">Overview</h2>
 <p>This documentation describes the SL Link message model and the message families used to exchange data with the device, including identification, system, display, and hardware I/O communication.</p>
 <p>It is intended for developers building host software, integrations, or tools that need to communicate with the SLMK2 at the protocol level.</p>
@@ -798,7 +798,7 @@
 <ul>
 <li>This documentation focuses on SL Link protocol behavior and message definitions.</li>
 <li>MIDI transport uses SysEx messages throughout the protocol.</li>
-<li>Port naming differs between macOS and Windows, so software should account for platform-specific MIDI device names.</li>
+<li>Port naming differs between macOS/Linux and Windows, so software should account for platform-specific MIDI device names.</li>
 </ul>
 <h2 id="additional-resources">Additional Resources</h2>
 <p>This reference section includes essential links for getting started and diving deeper into Studiologic products, JUCE framework, and MIDI technology.</p>

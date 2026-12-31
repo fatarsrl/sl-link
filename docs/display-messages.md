@@ -227,7 +227,7 @@ The **ALIG** and **SIZE** bytes take values according to the following tables:
 | SIZE | Resulting size |
 |:---:|:---:|
 | `0x00` | Small (21px) |
-| `0x01` | Medium (22px) |
+| `0x01` | Medium (27px) |
 | `0x02` | Big (33px) |
 
 [Back to index](index.md)
